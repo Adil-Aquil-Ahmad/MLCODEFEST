@@ -1,8 +1,8 @@
-# 🚀 Quick Start Guide
+#  Quick Start Guide
 
 Get up and running with the NVDA stock price predictor in minutes!
 
-## 📦 Prerequisites
+## Prerequisites
 
 - Python 3.8 or higher
 - pip package manager
@@ -38,7 +38,7 @@ Then install:
 pip install -r requirements.txt
 ```
 
-## 🎮 Running the Project
+##  Running the Project
 
 ### Basic Usage
 
@@ -68,7 +68,7 @@ Day 2: 495.80 USD (+0.74%)
 Day 3: 498.21 USD (+0.49%)
 ```
 
-## 📊 Working with Google Trends
+## Working with Google Trends
 
 ### Fetch Trends Data Only
 
@@ -90,7 +90,7 @@ keywords = [
 ]
 ```
 
-## 🔧 Configuration Options
+## Configuration Options
 
 ### Change Stock Ticker
 
@@ -124,7 +124,7 @@ model = LGBMRegressor(
 )
 ```
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
 ### Google Trends Rate Limiting
 
@@ -151,7 +151,7 @@ If `yfinance` fails:
 - Verify the ticker symbol is valid
 - Try a different date range
 
-## 📈 Next Steps
+## Next Steps
 
 1. **Experiment**: Try different tickers (AAPL, TSLA, GOOGL)
 2. **Optimize**: Tune hyperparameters for better accuracy
@@ -159,20 +159,20 @@ If `yfinance` fails:
 4. **Expand**: Integrate trends data into feature set
 5. **Deploy**: Build a Flask/FastAPI web interface
 
-## 💡 Tips
+## Tips
 
 - **Data Quality**: More historical data generally improves predictions
 - **Feature Engineering**: Try adding more technical indicators
 - **Cross-Validation**: Implement time-series cross-validation for robust evaluation
 - **Ensemble Models**: Combine multiple model predictions
 
-## 📚 Additional Resources
+## Additional Resources
 
 - [yfinance Documentation](https://pypi.org/project/yfinance/)
 - [LightGBM Guide](https://lightgbm.readthedocs.io/)
 - [Google Trends API](https://pypi.org/project/pytrends/)
 
-## 🆘 Support
+## Support
 
 Found a bug or have questions?
 - Open an issue on GitHub
@@ -181,4 +181,4 @@ Found a bug or have questions?
 
 ---
 
-Happy Predicting! 📊✨
+Happy Predicting! 
