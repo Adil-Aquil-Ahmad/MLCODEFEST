@@ -2,13 +2,12 @@ import yfinance as yf
 import pandas as pd
 from lightgbm import LGBMRegressor
 from sklearn.metrics import mean_absolute_error
-from trends import safe_fetch_trends, keywords
 
-ticker = "NVDA"
+ticker = "AAPL"
 data = yf.download(
     ticker,
     start="2004-01-01",
-    end="2024-01-01",
+    end="2026-01-16",
     interval="1d"
 )
 
@@ -35,18 +34,6 @@ data["target_t2"] = data["Close"].shift(-2) / data["Close"] - 1
 data["target_t3"] = data["Close"].shift(-3) / data["Close"] - 1
 
 data.dropna(inplace=True)
-
-# Load Google Trends data (optional enhancement)
-try:
-    trends_data = safe_fetch_trends(
-        keywords,
-        start="2004-01-01",
-        end="2024-01-01"
-    )
-    print(f"✓ Loaded Google Trends data: {trends_data.shape}")
-except Exception as e:
-    print(f"⚠ Could not fetch trends data: {e}")
-    trends_data = None
 
 split = int(len(data) * 0.8)
 train = data.iloc[:split]

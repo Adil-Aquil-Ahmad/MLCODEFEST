@@ -50,3 +50,5 @@ trends_df = safe_fetch_trends(
 trends_df.to_csv("nvda_trends.csv")
 
 trends_df = trends_df / 100.0
+
+print(trends_df.head())

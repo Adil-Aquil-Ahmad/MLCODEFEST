@@ -19,7 +19,7 @@ cd ML_Codefest
 ### 2. Install Dependencies
 
 ```bash
-pip install yfinance pandas lightgbm scikit-learn pytrends
+pip install yfinance pandas lightgbm scikit-learn pytrends requests openai
 ```
 
 Or create a `requirements.txt`:
@@ -30,6 +30,8 @@ pandas>=1.5.0
 lightgbm>=4.0.0
 scikit-learn>=1.3.0
 pytrends>=4.9.0
+requests>=2.31.0
+openai>=1.0.0
 ```
 
 Then install:
@@ -37,7 +39,15 @@ Then install:
 ```bash
 pip install -r requirements.txt
 ```
+### 3. Set OpenAI API Key (Optional for LLM Sentiment)
 
+```bash
+export OPENAI_API_KEY='your-openai-api-key-here'
+```
+
+Or add to your `~/.zshrc` or `~/.bashrc` for persistence.
+
+**Note**: News sentiment analysis works without OpenAI - it falls back to rule-based analysis.
 ##  Running the Project
 
 ### Basic Usage
@@ -66,11 +76,23 @@ Current price: 487.32
 Tomorrow: 492.15 USD (+0.99%)
 Day 2: 495.80 USD (+0.74%)
 Day 3: 498.21 USD (+0.49%)
+
+============================================================
+ANALYZING NEWS SENTIMENT...
+============================================================
+✓ Fetched 10 articles for 'NVIDIA'
+SENTIMENT SUMMARY
+Total Articles Analyzed: 10
+Average Market Impact Score: +5.20
+📊 News sentiment score: +5.20
+💡 This supports the price prediction
 ```
 
-## Working with Google Trends
+## 📊 Working with Data Sources
 
-### Fetch Trends Data Only
+### Google Trends
+
+Fetch trends data only:
 
 ```bash
 python3 trends.py
@@ -78,7 +100,30 @@ python3 trends.py
 
 This creates `nvda_trends.csv` with search interest data for NVIDIA-related keywords.
 
-### Customize Keywords
+Customize keywords in `trends.py`:
+
+```python
+keywords = [
+    "NVIDIA stock",
+    "your custom keyword",
+    # Add more...
+]
+```
+
+### News Sentiment Analysis
+
+Run standalone news analysis:
+
+```bash
+python3 News.py
+```
+
+This will:
+1. Fetch recent news articles
+2. Analyze sentiment using LLM or rule-based method
+3. Generate `nvidia_news_sentiment.csv`
+
+Customize in `News.py`:
 
 Edit `trends.py` to modify the keyword list:
 

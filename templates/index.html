@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Stock Prediction & Sentiment Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .model-info {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .model-info h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .model-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .model-card h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        .model-detail {
+            margin: 8px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .model-detail strong {
+            color: #333;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .price-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .price-label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .price-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .positive {
+            color: #10b981;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .neutral {
+            color: #6b7280;
+        }
+
+        .change {
+            font-size: 1rem;
+            margin-left: 10px;
+        }
+
+        .sentiment-bars {
+            margin: 20px 0;
+        }
+
+        .sentiment-bar {
+            margin: 10px 0;
+        }
+
+        .sentiment-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .bar {
+            height: 25px;
+            border-radius: 10px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .bar-positive { background: linear-gradient(90deg, #10b981, #059669); }
+        .bar-negative { background: linear-gradient(90deg, #ef4444, #dc2626); }
+        .bar-neutral { background: linear-gradient(90deg, #6b7280, #4b5563); }
+
+        .articles {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .article {
+            padding: 15px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+
+        .article:last-child {
+            border-bottom: none;
+        }
+
+        .article-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .article-content {
+            flex: 1;
+        }
+
+        .article-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .article-meta {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.5rem;
+            margin: 50px 0;
+        }
+
+        .prediction-insight {
+            background: #f0f9ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+
+        .prediction-insight strong {
+            color: #667eea;
+        }
+
+        .metrics-box {
+            background: #f0f9ff;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .metric-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 5px;
+        }
+
+        .timestamp {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .training-info {
+            text-align: center;
+            color: white;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .training-time {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .view-logs-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .view-logs-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: #1e1e1e;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 800px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            animation: slideDown 0.3s;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            transition: transform 0.2s;
+        }
+
+        .close:hover {
+            transform: scale(1.2);
+        }
+
+        .terminal-output {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+            border-radius: 0 0 10px 10px;
+            font-size: 0.9rem;
+        }
+
+        .terminal-line {
+            margin: 5px 0;
+            line-height: 1.6;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Apple Stock Analysis Dashboard</h1>
+            <p class="subtitle">AI-Powered Price Prediction & News Sentiment Analysis</p>
+        </header>
+
+        <div class="model-info">
+            <h2>About Our Models</h2>
+            <div class="model-grid">
+                <div class="model-card">
+                    <h3>Stock Price Prediction</h3>
+                    <div class="model-detail"><strong>Model:</strong> LightGBM Regressor</div>
+                    <div class="model-detail"><strong>Estimators:</strong> 400 trees</div>
+                    <div class="model-detail"><strong>Learning Rate:</strong> 0.03</div>
+                    <div class="model-detail"><strong>Max Depth:</strong> 6</div>
+                    <div class="model-detail"><strong>Features:</strong> Technical indicators, moving averages, volatility metrics</div>
+                </div>
+                <div class="model-card">
+                    <h3>Sentiment Analysis</h3>
+                    <div class="model-detail"><strong>Model:</strong> Google Gemma 3-4b-it</div>
+                    <div class="model-detail"><strong>Type:</strong> Large Language Model</div>
+                    <div class="model-detail"><strong>Task:</strong> News article classification</div>
+                    <div class="model-detail"><strong>Categories:</strong> Positive, Negative, Neutral</div>
+                    <div class="model-detail"><strong>Source:</strong> NewsAPI aggregation</div>
+                </div>
+                <div class="model-card">
+                    <h3>Data Sources</h3>
+                    <div class="model-detail"><strong>Stock Data:</strong> Yahoo Finance</div>
+                    <div class="model-detail"><strong>Historical Range:</strong> 2004-2024</div>
+                    <div class="model-detail"><strong>News Source:</strong> NewsAPI</div>
+                    <div class="model-detail"><strong>Update Frequency:</strong> Real-time</div>
+                    <div class="model-detail"><strong>Prediction Horizon:</strong> 2 days</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">Loading data...</div>
+
+        <div id="content" style="display: none;">
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-title">Stock Price Predictions</div>
+                    
+                    <div class="price-box">
+                        <span class="price-label">Current Price</span>
+                        <span class="price-value" id="currentPrice">--</span>
+                    </div>
+
+                    <div class="price-box">
+                        <span class="price-label">Tomorrow (Day 1)</span>
+                        <div>
+                            <span class="price-value" id="tomorrowPrice">--</span>
+                            <span class="change" id="tomorrowChange">--</span>
+                        </div>
+                    </div>
+
+                    <div class="price-box">
+                        <span class="price-label">Day After (Day 2)</span>
+                        <div>
+                            <span class="price-value" id="day2Price">--</span>
+                            <span class="change" id="day2Change">--</span>
+                        </div>
+                    </div>
+
+                    <div class="prediction-insight" id="predictionInsight">
+                        Loading prediction insights...
+                    </div>
+
+                    <div class="metrics-box">
+                        <strong style="color: #667eea;">Model Performance Metrics</strong>
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <div class="metric-label">MAE (T+1)</div>
+                                <div class="metric-value" id="mae_t1">--</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">RMSE (T+1)</div>
+                                <div class="metric-value" id="rmse_t1">--</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">R² (T+1)</div>
+                                <div class="metric-value" id="r2_t1">--</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">MAE (T+2)</div>
+                                <div class="metric-value" id="mae_t2">--</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">RMSE (T+2)</div>
+                                <div class="metric-value" id="rmse_t2">--</div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-label">R² (T+2)</div>
+                                <div class="metric-value" id="r2_t2">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">News Sentiment Analysis</div>
+                    <p style="color: #666; margin-bottom: 20px;">Based on <strong id="totalArticles">--</strong> recent articles</p>
+
+                    <div class="sentiment-bars">
+                        <div class="sentiment-bar">
+                            <div class="sentiment-label">
+                                <span>Positive</span>
+                                <span id="positiveCount">--</span>
+                            </div>
+                            <div class="bar">
+                                <div class="bar-fill bar-positive" id="positiveBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="sentiment-bar">
+                            <div class="sentiment-label">
+                                <span>Negative</span>
+                                <span id="negativeCount">--</span>
+                            </div>
+                            <div class="bar">
+                                <div class="bar-fill bar-negative" id="negativeBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="sentiment-bar">
+                            <div class="sentiment-label">
+                                <span>Neutral</span>
+                                <span id="neutralCount">--</span>
+                            </div>
+                            <div class="bar">
+                                <div class="bar-fill bar-neutral" id="neutralBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="prediction-insight" id="sentimentInsight">
+                        Loading sentiment insights...
+                    </div>
+                </div>
+            </div>
+
+            <div class="articles">
+                <div class="card-title">Recent News Articles</div>
+                <div id="articlesList"></div>
+            </div>
+
+            <div class="timestamp" id="timestamp"></div>
+            
+            <div class="training-info">
+                <div class="training-time" id="trainingTime">Model training time: --</div>
+                <button class="view-logs-btn" id="viewLogsBtn">View Training Logs</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="logModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>LightGBM Training Logs</h2>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="terminal-output" id="terminalOutput">
+                <div class="terminal-line">Loading logs...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                const response = await fetch('/api/data');
+                const data = await response.json();
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+                const pred = data.predictions;
+                document.getElementById('currentPrice').textContent = `$${pred.current_price}`;
+                
+                const tomorrowChange = pred.tomorrow.change;
+                const day2Change = pred.day_2.change;
+                
+                document.getElementById('tomorrowPrice').textContent = `$${pred.tomorrow.price}`;
+                document.getElementById('tomorrowChange').textContent = `${tomorrowChange >= 0 ? '+' : ''}${tomorrowChange}%`;
+                document.getElementById('tomorrowChange').className = `change ${tomorrowChange >= 0 ? 'positive' : 'negative'}`;
+                
+                document.getElementById('day2Price').textContent = `$${pred.day_2.price}`;
+                document.getElementById('day2Change').textContent = `${day2Change >= 0 ? '+' : ''}${day2Change}%`;
+                document.getElementById('day2Change').className = `change ${day2Change >= 0 ? 'positive' : 'negative'}`;
+
+                if (pred.metrics) {
+                    document.getElementById('mae_t1').textContent = pred.metrics.mae_t1;
+                    document.getElementById('rmse_t1').textContent = pred.metrics.rmse_t1;
+                    document.getElementById('r2_t1').textContent = pred.metrics.r2_t1;
+                    document.getElementById('mae_t2').textContent = pred.metrics.mae_t2;
+                    document.getElementById('rmse_t2').textContent = pred.metrics.rmse_t2;
+                    document.getElementById('r2_t2').textContent = pred.metrics.r2_t2;
+                }
+
+                const avgChange = (tomorrowChange + day2Change) / 2;
+                const trend = avgChange > 0 ? 'upward' : avgChange < 0 ? 'downward' : 'stable';
+                document.getElementById('predictionInsight').innerHTML = `
+                    <strong>Prediction:</strong> Our AI model predicts a <strong>${trend}</strong> trend 
+                    with an average ${Math.abs(avgChange).toFixed(2)}% ${avgChange >= 0 ? 'increase' : 'decrease'} over the next 2 days.
+                `;
+
+                const sent = data.sentiment;
+                document.getElementById('totalArticles').textContent = sent.total_articles;
+                document.getElementById('positiveCount').textContent = `${sent.positive} (${sent.positive_pct}%)`;
+                document.getElementById('negativeCount').textContent = `${sent.negative} (${sent.negative_pct}%)`;
+                document.getElementById('neutralCount').textContent = `${sent.neutral} (${sent.neutral_pct}%)`;
+
+                setTimeout(() => {
+                    document.getElementById('positiveBar').style.width = `${sent.positive_pct}%`;
+                    document.getElementById('positiveBar').textContent = sent.positive_pct > 10 ? `${sent.positive_pct}%` : '';
+                    document.getElementById('negativeBar').style.width = `${sent.negative_pct}%`;
+                    document.getElementById('negativeBar').textContent = sent.negative_pct > 10 ? `${sent.negative_pct}%` : '';
+                    document.getElementById('neutralBar').style.width = `${sent.neutral_pct}%`;
+                    document.getElementById('neutralBar').textContent = sent.neutral_pct > 10 ? `${sent.neutral_pct}%` : '';
+                }, 100);
+
+                const sentiment_trend = sent.positive > sent.negative ? 'bullish' : sent.negative > sent.positive ? 'bearish' : 'neutral';
+                const alignment = (avgChange > 0 && sent.positive > sent.negative) || (avgChange < 0 && sent.negative > sent.positive) ? 'aligns with' : 'contradicts';
+                document.getElementById('sentimentInsight').innerHTML = `
+                    <strong>News Sentiment:</strong> Overall sentiment is <strong>${sentiment_trend}</strong> 
+                    (${sent.positive_pct}% positive). This <strong>${alignment}</strong> our price predictions.
+                `;
+
+                const articlesList = document.getElementById('articlesList');
+                articlesList.innerHTML = sent.recent_articles.map(article => {
+                    const sentimentClass = article.sentiment.toLowerCase();
+                    return `
+                        <div class="article">
+                            <div class="article-content">
+                                <div class="article-title">${article.title}</div>
+                                <div class="article-meta">
+                                    <span class="${sentimentClass}">${article.sentiment}</span> • 
+                                    ${article.source} • ${article.date_only}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('timestamp').textContent = `Last updated: ${data.timestamp}`;
+
+                if (data.training_timestamp) {
+                    document.getElementById('trainingTime').textContent = `Model trained at: ${data.training_timestamp}`;
+                }
+
+                if (data.training_log && data.training_log.length > 0) {
+                    const terminalOutput = document.getElementById('terminalOutput');
+                    terminalOutput.innerHTML = data.training_log.map(log => 
+                        `<div class="terminal-line">${log}</div>`
+                    ).join('');
+                }
+
+            } catch (error) {
+                document.getElementById('loading').innerHTML = `<span style="color: #ef4444;">Error loading data: ${error.message}</span>`;
+            }
+        }
+
+        loadData();
+
+        setInterval(loadData, 300000);
+
+        const modal = document.getElementById('logModal');
+        const btn = document.getElementById('viewLogsBtn');
+        const span = document.getElementById('closeModal');
+
+        btn.onclick = function() {
+            modal.style.display = 'block';
+        }
+
+        span.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
