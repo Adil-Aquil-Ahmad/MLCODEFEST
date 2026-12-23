@@ -1,8 +1,9 @@
+import os
 import requests
 from datetime import datetime, timedelta
 import pandas as pd
 
-NEWS_API_KEY = "***REMOVED***"
+NEWS_API_KEY = os.getenv("NEWS_API_KEY", "")  # get a key at newsapi.org
 NEWS_API_URL = "https://newsapi.org/v2/everything"
 
 
